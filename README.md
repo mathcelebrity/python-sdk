@@ -1,10 +1,65 @@
 # MathCelebrity Python SDK
 
-## API Release Notes
-👉 [API Release Notes](https://api.mathcelebrity.com/release-notes.php)
+[API documentation](https://www.mathcelebrity.com/apidocs.php) · [API release notes](https://api.mathcelebrity.com/release-notes.php)
 
----
+Needs Python 3.8 or newer. It has no other dependencies.
 
 ## Install
+
 ```bash
-pip install mathcelebrity
+pip install git+https://github.com/mathcelebrity/python-sdk
+```
+
+## Use it with an API key
+
+```python
+from mathcelebrity import MathCelebrityAPI
+
+api = MathCelebrityAPI("YOUR_API_KEY")
+result = api.solve("2x + 5 = 15")
+```
+
+| Permission | Methods |
+|---|---|
+| `math:solve` | `solve(problem)`, `solution(problem)`, `random()` |
+| `math:read` | `define(word)`, `subjects()`, `calculators()` |
+| `quiz:generate` | `quiz()`, `quiz_questions(calculator_id, count)` |
+| `puzzle:generate` | `sudoku()`, `anagram()` |
+| `catalog:read` | `products()` |
+
+An API key can use all of them. An app connected with OAuth can use the ones it was given permission for.
+
+## Connect a member with OAuth 2.0
+
+Use OAuth when your app works for other people. They sign in at MathCelebrity and agree, and your app never sees their password or an API key.
+[Register your app](https://www.mathcelebrity.com/developer-apps.php) first. It works for your own account at once, and for other people after MathCelebrity has reviewed it.
+
+```python
+from mathcelebrity import MathCelebrityAPI, MathCelebrityOAuth
+
+oauth = MathCelebrityOAuth(client_id, client_secret, redirect_uri)  # client_secret=None for apps without a server
+
+# 1. Keep state and verifier in this person's session, then send the person to url
+url, state, verifier = oauth.authorization_url(["math:solve", "math:read"])
+
+# 2. On your return address, with the full address the person came back to
+tokens = oauth.exchange(return_url, state, verifier)
+api = MathCelebrityAPI(tokens["access_token"])
+
+# 3. Later
+newer = oauth.refresh(tokens["refresh_token"])
+oauth.revoke(newer["refresh_token"])  # ends the connection
+```
+
+- An access token works for 10 minutes. You get a refresh token only if your app was registered to stay connected.
+- A refresh token works once. Save the new one before you use the new access token, and never refresh twice at the same time.
+- After `invalid_grant`, send the person through the connection again.
+- Never put a client secret or an API key in a browser, mobile or desktop app.
+
+A complete example is in [usage_oauth.py](usage_oauth.py).
+
+## Errors
+
+A refused call raises `MathCelebrityError` with `status`, `code`, `body` and, after a 429, `retry_after` in seconds.
+
+Some older endpoints answer a missing or unreadable problem with HTTP 200 and an `error_code` in the reply, so check for that too.
