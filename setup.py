@@ -2,7 +2,7 @@ from setuptools import setup
 
 setup(
     name="mathcelebrity",
-    version="1.1.0",
+    version="1.2.0",
     packages=["mathcelebrity"],
     python_requires=">=3.8",
     author="MathCelebrity",

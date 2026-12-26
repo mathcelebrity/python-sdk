@@ -8,7 +8,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
-__version__ = "1.1.0"
+__version__ = "1.2.0"
 __all__ = ["MathCelebrityAPI", "MathCelebrityOAuth", "MathCelebrityError"]
 API = "https://api.mathcelebrity.com"
 
@@ -73,8 +73,10 @@ class MathCelebrityAPI:
     def solve(self, problem):
         return self._request("solve", {"problem": problem})
 
-    def random(self):
-        return self._request("random")
+    def random(self, topic=None, grade=None, difficulty=None, standard=None):
+        """One practice problem. All filters are optional."""
+        filters = {"topic": topic, "grade": grade, "difficulty": difficulty, "standard": standard}
+        return self._request("random", {k: v for k, v in filters.items() if v is not None})
 
     def solution(self, problem):
         """Plain-text answer and steps."""
