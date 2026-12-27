@@ -9,7 +9,7 @@ Needs Python 3.8 or newer. It has no other dependencies.
 ## Install
 
 ```bash
-pip install git+https://github.com/mathcelebrity/python-sdk
+pip install mathcelebrity
 ```
 
 ## Use it with an API key
